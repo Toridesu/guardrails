@@ -13,7 +13,11 @@
 # scripts/check_mapping.py が、manual と文字列以外がコードに実在するかを確かめる。
 
 standards:
-  fisc: 未定（第13版か第14版に固定してから記入する）
+  fisc: >-
+    第13版（2025年3月版）。
+    番号は、AWS の「金融機関向け AWS FISC安全対策基準対応リファレンス」（2025年8月、第13版対応）で、その統制に使う AWS の機能が挙げられている項目から選んだ。
+    基準の本文（有料）は見ていない。項目の見出しはリファレンスに載っていないので、番号だけを書く。
+    出典：https://d1.awsstatic.com/onedam/marketing-channels/website/aws/ja_JP/security-identity-compliance/compliance/approved/AWS_FISC_Reference.pdf
   nist_800_53: NIST SP 800-53 Rev.5（対応先は仮置き。Security Hub CSPM の対応と突き合わせて確定する）
   nist_800_63b: NIST SP 800-63B-4
 
@@ -29,10 +33,11 @@ controls:
       - CloudTrail の拒否記録
       - terraform: aws_cloudtrail.org
     nist_800_53: [SA-9(5)]
-    fisc: []
+    fisc: [統20, 統24]
     notes: >-
       大阪は P3 の Bedrock（jp. で始まる推論プロファイル）の推論先としてだけ許可する。
       許可外のリージョンでの拒否も記録するため、組織証跡はマルチリージョンにしている。
+      FISC の統20・統24 は、クラウドの利用全般の項目（保存するリージョンを利用者が選べる、という記述がある）で、リージョンの制限そのものの項目ではない。
 
   - id: C02
     requirement: 監査ログを止めさせない、消させない
@@ -51,7 +56,7 @@ controls:
     evidence:
       - ログファイルの検証（ダイジェスト）
     nist_800_53: [AU-9, AU-12]
-    fisc: []
+    fisc: [実10, 実14-1]
     notes: >-
       組織証跡はメンバーアカウントからは変更できない。Object Lock は学習用なのでガバナンスモードで1日にしている。
 
@@ -66,7 +71,7 @@ controls:
       - Config の記録履歴
       - terraform: aws_config_configuration_aggregator.org
     nist_800_53: [CM-8, CA-7]
-    fisc: []
+    fisc: [統5-1, 実42]
     notes: >-
       停止と削除のほか、記録対象を空にする PutConfigurationRecorder と、ルールや修復設定の削除も拒否する。
 
@@ -85,7 +90,7 @@ controls:
     evidence:
       - Config の評価履歴
     nist_800_53: [SC-28]
-    fisc: []
+    fisc: [実3, 実13]
 
   - id: C05
     requirement: S3 を公開させない
@@ -99,7 +104,7 @@ controls:
     evidence:
       - Config の評価履歴
     nist_800_53: [AC-3, SC-7]
-    fisc: []
+    fisc: [実100]
 
   - id: C06
     requirement: 通信を暗号化する（S3 は TLS 必須）
@@ -113,7 +118,7 @@ controls:
     evidence:
       - CloudTrail の拒否記録（GetObject などはデータイベントなので、データイベントを有効にしたバケットだけ）
     nist_800_53: [SC-8]
-    fisc: []
+    fisc: [実4, 実7]
     notes: >-
       Config のルールはバケットポリシーしか見ないので、RCP で防いでいても違反と出る。
       ログバケットにはバケットポリシーでも TLS 必須を書いた。ほかのバケットで違反と出たら、理由を付けて抑制する。
@@ -127,7 +132,7 @@ controls:
     evidence:
       - CloudTrail の拒否記録
     nist_800_53: [IA-5, AC-2]
-    fisc: []
+    fisc: [実1, 実27]
     notes: >-
       IAM ユーザーそのものを作らせないので、検知の対象がない。人は Identity Center、システムはロールを使う。
 
@@ -142,7 +147,7 @@ controls:
       - 設定画面の記録と手順書
     nist_800_53: [IA-2(1)]
     nist_800_63b: [AAL2]
-    fisc: []
+    fisc: [実8, 実26]
     notes: >-
       MFA が未登録の人にメールでワンタイムパスワードを送る設定にはしない（800-63B ではメールを帯域外の認証器に使えない）。
       未登録のときは、サインイン時に登録を必須にする。
@@ -158,7 +163,7 @@ controls:
     evidence:
       - CloudTrail の拒否記録
     nist_800_53: [AC-6]
-    fisc: []
+    fisc: [実9, 実8]
 
   - id: C10
     requirement: 管理用ポートを全世界に開けさせない
@@ -176,7 +181,7 @@ controls:
     evidence:
       - 修復の実行履歴と所要時間（中央値と最大値）
     nist_800_53: [SC-7, CM-7]
-    fisc: []
+    fisc: [実15, 実20, 実22]
 
   - id: C11
     requirement: 違反を含む変更を反映させない
@@ -188,7 +193,7 @@ controls:
       - プルリクエストと CI の履歴
       - 各チェックが効くことを、違反ありと違反なしのサンプルで確かめる（scripts/test_checkov_fixtures.py）
     nist_800_53: [CM-3]
-    fisc: []
+    fisc: [実42]
     notes: >-
       Checkov は統制に関係するチェックだけを有効にする（.checkov.yaml）。各チェックの ID は、対応する統制（C02、C04、C05、C10）の防止の欄に書く。
       CIS 由来のパスワード規則（CKV_AWS_9〜15）は、C12 の判断により使わない。
@@ -205,10 +210,11 @@ controls:
       - 判断の記録（この notes）
     nist_800_53: [IA-5(1)]
     nist_800_63b: [3.1.1.2]
-    fisc: []
+    fisc: [実1, 実26]
     notes: >-
       Config の iam-password-policy は既定で大文字・小文字・数字・記号を求めるが、
       800-63B-4 は文字種の組み合わせ規則を課してはならないとする。800-63B-4 に合わせ、文字種は求めず長さ15文字以上を見る設定にした。
       ただし人が実際に使うのは Identity Center のパスワードで、文字種が必須かつ変更できないとされる（要確認）。
       ここは同じ衝突が設定では解けないので、MFA 必須（C08）で補い、残るリスクとして記録する。
       IAM のパスワードポリシーでは、800-63B-4 が求めるブロックリストとの照合もできない。
+      FISC の実1・実26 について、AWS のリファレンスは数字を含めるなどの「強いパスワード」を例に挙げている。ここでは項目は対応させるが、文字種は求めない。
