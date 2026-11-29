@@ -18,7 +18,11 @@ standards:
     番号は、AWS の「金融機関向け AWS FISC安全対策基準対応リファレンス」（2025年8月、第13版対応）で、その統制に使う AWS の機能が挙げられている項目から選んだ。
     基準の本文（有料）は見ていない。項目の見出しはリファレンスに載っていないので、番号だけを書く。
     出典：https://d1.awsstatic.com/onedam/marketing-channels/website/aws/ja_JP/security-identity-compliance/compliance/approved/AWS_FISC_Reference.pdf
-  nist_800_53: NIST SP 800-53 Rev.5（対応先は仮置き。Security Hub CSPM の対応と突き合わせて確定する）
+  nist_800_53: >-
+    NIST SP 800-53 Rev.5。
+    Security Hub CSPM のコントロールがある統制（C02〜C06、C09、C10）は、AWS の文書がそのコントロールに挙げている関連要件の中から、統制の目的に合うものを選んだ。
+    ないもの（C01、C07、C08、C11、C12）は、800-53 の本文の意味から選んだ。
+    出典：https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-controls-reference.html
   nist_800_63b: NIST SP 800-63B-4
 
 controls:
@@ -70,7 +74,7 @@ controls:
     evidence:
       - Config の記録履歴
       - terraform: aws_config_configuration_aggregator.org
-    nist_800_53: [CM-8, CA-7]
+    nist_800_53: [CM-8, CM-8(2)]
     fisc: [統5-1, 実42]
     notes: >-
       停止と削除のほか、記録対象を空にする PutConfigurationRecorder と、ルールや修復設定の削除も拒否する。
@@ -89,7 +93,7 @@ controls:
     remediate: []
     evidence:
       - Config の評価履歴
-    nist_800_53: [SC-28]
+    nist_800_53: [SC-28, SC-28(1)]
     fisc: [実3, 実13]
 
   - id: C05
@@ -117,7 +121,7 @@ controls:
     remediate: []
     evidence:
       - CloudTrail の拒否記録（GetObject などはデータイベントなので、データイベントを有効にしたバケットだけ）
-    nist_800_53: [SC-8]
+    nist_800_53: [SC-8, SC-8(1)]
     fisc: [実4, 実7]
     notes: >-
       Config のルールはバケットポリシーしか見ないので、RCP で防いでいても違反と出る。
@@ -145,7 +149,7 @@ controls:
     remediate: []
     evidence:
       - 設定画面の記録と手順書
-    nist_800_53: [IA-2(1)]
+    nist_800_53: [IA-2(1), IA-2(2)]
     nist_800_63b: [AAL2]
     fisc: [実8, 実26]
     notes: >-
@@ -162,7 +166,7 @@ controls:
     remediate: []
     evidence:
       - CloudTrail の拒否記録
-    nist_800_53: [AC-6]
+    nist_800_53: [AC-6, AC-6(2)]
     fisc: [実9, 実8]
 
   - id: C10
@@ -192,7 +196,7 @@ controls:
     evidence:
       - プルリクエストと CI の履歴
       - 各チェックが効くことを、違反ありと違反なしのサンプルで確かめる（scripts/test_checkov_fixtures.py）
-    nist_800_53: [CM-3]
+    nist_800_53: [CM-3, CM-3(2)]
     fisc: [実42]
     notes: >-
       Checkov は統制に関係するチェックだけを有効にする（.checkov.yaml）。各チェックの ID は、対応する統制（C02、C04、C05、C10）の防止の欄に書く。
