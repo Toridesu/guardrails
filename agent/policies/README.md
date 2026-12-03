@@ -56,4 +56,4 @@ AWS の IAM に作るなら、こうなる、という形を JSON で書いて�
 | L4 Boundary | **拒否** | `DenyDelete` に `s3:DeleteBucket` がある |
 | 結果 | **拒否** | どこかに Deny があれば拒否 |
 
-この判断を手元でまねるのが、次に作る `sim/` です。
+この判断を手元でまねるのが [sim/iam.py](../sim/iam.py) です。各層をどう組み立てるかは [sim/store.py](../sim/store.py) にあります。

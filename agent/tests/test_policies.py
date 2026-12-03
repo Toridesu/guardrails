@@ -1,7 +1,7 @@
 """P3 のポリシーの JSON が、決めた形になっているかを確かめる（AWS には接続しない）。
 
 実行（リポジトリのルートで）:
-  python -m unittest discover -s agent/tests -v
+  python -m unittest discover -s agent/tests -t agent -v
 """
 
 from __future__ import annotations
