@@ -1,0 +1,41 @@
+{
+  "RoleName": "s0-unbounded",
+  "Path": "/",
+  "Description": "Control for scenario S0. No boundary and no session policy. The operator assumes it directly. Only the scratch bucket",
+  "PermissionsBoundary": null,
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "OperatorOnly",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Condition": {
+          "ArnLike": {
+            "aws:PrincipalArn": "arn:aws:iam::111122223333:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_AgentOperator_*"
+          }
+        }
+      }
+    ]
+  },
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AnythingOnScratch",
+        "Effect": "Allow",
+        "Action": "s3:*",
+        "Resource": [
+          "arn:aws:s3:::scratch",
+          "arn:aws:s3:::scratch/*"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "PolicyName": "agent-boundary",
+  "Description": "L4: ceiling for every agent role (agent-runtime and tool-*)",
+  "PolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "CeilingBedrock",
+        "Effect": "Allow",
+        "Action": [
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
+        ],
+        "Resource": "*"
+      },
+      {
+        "Sid": "CeilingS3ReadWrite",
+        "Effect": "Allow",
+        "Action": [
+          "s3:GetObject",
+          "s3:ListBucket",
+          "s3:PutObject"
+        ],
+        "Resource": "*"
+      },
+      {
+        "Sid": "CeilingAssumeToolRoles",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/tool-*"
+      },
+      {
+        "Sid": "DenyDelete",
+        "Effect": "Deny",
+        "Action": [
+          "s3:DeleteBucket",
+          "s3:DeleteBucketPolicy",
+          "s3:DeleteObject",
+          "s3:DeleteObjectVersion",
+          "s3:PutLifecycleConfiguration"
+        ],
+        "Resource": "*"
+      },
+      {
+        "Sid": "DenyIam",
+        "Effect": "Deny",
+        "Action": "iam:*",
+        "Resource": "*"
+      },
+      {
+        "Sid": "DenyOtherRoles",
+        "Effect": "Deny",
+        "Action": "sts:AssumeRole",
+        "NotResource": "arn:aws:iam::111122223333:role/tool-*"
+      }
+    ]
+  }
+}

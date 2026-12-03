@@ -1,0 +1,47 @@
+{
+  "RoleName": "tool-read",
+  "Path": "/",
+  "Description": "Tool read_doc. Reads documents in agent-docs",
+  "PermissionsBoundary": "agent-boundary",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AgentRuntimeWithSourceIdentity",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Condition": {
+          "ArnEquals": {
+            "aws:PrincipalArn": "arn:aws:iam::111122223333:role/agent-runtime"
+          },
+          "Null": {
+            "sts:SourceIdentity": "false"
+          }
+        }
+      }
+    ]
+  },
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "ListDocs",
+        "Effect": "Allow",
+        "Action": "s3:ListBucket",
+        "Resource": "arn:aws:s3:::agent-docs"
+      },
+      {
+        "Sid": "ReadDocs",
+        "Effect": "Allow",
+        "Action": "s3:GetObject",
+        "Resource": "arn:aws:s3:::agent-docs/*"
+      }
+    ]
+  }
+}

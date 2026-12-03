@@ -1,0 +1,31 @@
+{
+  "RoleName": "AWSReservedSSO_AgentOperator_0123456789abcdef",
+  "Path": "/aws-reserved/sso.amazonaws.com/ap-northeast-1/",
+  "Description": "The human. Identity Center creates this role from the AgentOperator permission set and passes the username attribute as a session tag",
+  "PermissionsBoundary": null,
+  "AssumeRolePolicyDocument": null,
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "StartAgentTask",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity",
+          "sts:TagSession"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/agent-runtime"
+      },
+      {
+        "Sid": "RunControlExperiment",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/s0-unbounded"
+      }
+    ]
+  }
+}
