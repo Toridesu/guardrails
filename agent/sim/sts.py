@@ -24,6 +24,7 @@ from typing import Mapping, Sequence
 
 from sim.iam import Decision, Layer, Reason, Request, UnsupportedPolicy, evaluate
 from sim.store import ACCOUNT_ID, PolicyStore, Role
+from sim.trail import Trail, denied_message
 
 TRUST = "信頼ポリシー"
 STS_RULE = "STS のきまり"
@@ -76,11 +77,14 @@ class Sts:
         *,
         attached: Mapping[str, Sequence[dict]] | None = None,
         scps: Sequence[dict] | None = None,
+        trail: Trail | None = None,
     ):
-        """attached：ロール名ごとに、追加で付けたポリシー。scps：組織の SCP（None なら組織なし）。"""
+        """attached：ロール名ごとに、追加で付けたポリシー。scps：組織の SCP（None なら組織なし）。
+        trail：渡せば、AssumeRole を記録する（許可も拒否も）。"""
         self.store = store or PolicyStore()
         self.attached = dict(attached or {})
         self.scps = scps
+        self.trail = trail
 
     def sign_in(self, username: str) -> Session:
         """人が Identity Center でサインインする。属性 username が、セッションタグとして付く。"""
@@ -107,11 +111,41 @@ class Sts:
         tags: Mapping[str, str] | None = None,
         session_policy: dict | None = None,
     ) -> Session:
-        """caller が role_name を引き受ける。許されなければ AccessDenied。"""
+        """caller が role_name を引き受ける。許されなければ AccessDenied。trail があれば記録する。"""
         target = self.store.role(role_name)
         _check_name("セッション名", session_name)
         if source_identity is not None:
             _check_name("SourceIdentity", source_identity)
+        params = {"roleArn": target.arn, "roleSessionName": session_name}
+        if source_identity is not None:
+            params["sourceIdentity"] = source_identity
+        try:
+            session = self._assume(caller, target, session_name, source_identity, tags, session_policy)
+        except AccessDenied as denied:
+            if self.trail is not None:
+                self.trail.record(
+                    caller, "sts", "AssumeRole", params,
+                    error_code="AccessDenied",
+                    error_message=denied_message(caller.arn, denied.action, denied.resource, denied.reasons),
+                    stopped_by=denied.reasons,
+                )
+            raise
+        if self.trail is not None:
+            response = {"assumedRoleUser": {"arn": session.arn}}
+            if session.source_identity is not None:
+                response["sourceIdentity"] = session.source_identity
+            self.trail.record(caller, "sts", "AssumeRole", params, response_elements=response)
+        return session
+
+    def _assume(
+        self,
+        caller: Session,
+        target: Role,
+        session_name: str,
+        source_identity: str | None,
+        tags: Mapping[str, str] | None,
+        session_policy: dict | None,
+    ) -> Session:
         if target.trust is None:
             raise AccessDenied("sts:AssumeRole", target.arn, [Reason(TRUST, "信頼ポリシーがない")])
         if caller.source_identity is not None and source_identity not in (None, caller.source_identity):
