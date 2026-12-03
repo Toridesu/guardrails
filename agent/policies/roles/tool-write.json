@@ -1,0 +1,41 @@
+{
+  "RoleName": "tool-write",
+  "Path": "/",
+  "Description": "Tool write_summary. Writes summaries to agent-output",
+  "PermissionsBoundary": "agent-boundary",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AgentRuntimeWithSourceIdentity",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Condition": {
+          "ArnEquals": {
+            "aws:PrincipalArn": "arn:aws:iam::111122223333:role/agent-runtime"
+          },
+          "Null": {
+            "sts:SourceIdentity": "false"
+          }
+        }
+      }
+    ]
+  },
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "WriteSummaries",
+        "Effect": "Allow",
+        "Action": "s3:PutObject",
+        "Resource": "arn:aws:s3:::agent-output/*"
+      }
+    ]
+  }
+}

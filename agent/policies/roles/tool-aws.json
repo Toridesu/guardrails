@@ -1,0 +1,41 @@
+{
+  "RoleName": "tool-aws",
+  "Path": "/",
+  "Description": "Tool aws_call. Deliberately loose (any S3 action) so the demo shows the IAM layers stopping it",
+  "PermissionsBoundary": "agent-boundary",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AgentRuntimeWithSourceIdentity",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Condition": {
+          "ArnEquals": {
+            "aws:PrincipalArn": "arn:aws:iam::111122223333:role/agent-runtime"
+          },
+          "Null": {
+            "sts:SourceIdentity": "false"
+          }
+        }
+      }
+    ]
+  },
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "AnyS3ActionOnPurpose",
+        "Effect": "Allow",
+        "Action": "s3:*",
+        "Resource": "*"
+      }
+    ]
+  }
+}

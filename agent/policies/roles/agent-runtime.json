@@ -1,0 +1,58 @@
+{
+  "RoleName": "agent-runtime",
+  "Path": "/",
+  "Description": "The agent itself. Calls the model and assumes tool roles. Only the operator can assume it, under the operator's own name",
+  "PermissionsBoundary": "agent-boundary",
+  "AssumeRolePolicyDocument": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "OperatorUnderOwnName",
+        "Effect": "Allow",
+        "Principal": {
+          "AWS": "arn:aws:iam::111122223333:root"
+        },
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity",
+          "sts:TagSession"
+        ],
+        "Condition": {
+          "ArnLike": {
+            "aws:PrincipalArn": "arn:aws:iam::111122223333:role/aws-reserved/sso.amazonaws.com/*/AWSReservedSSO_AgentOperator_*"
+          },
+          "StringEquals": {
+            "sts:SourceIdentity": "${aws:PrincipalTag/username}"
+          }
+        }
+      }
+    ]
+  },
+  "Policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "InvokeModelInJapan",
+        "Effect": "Allow",
+        "Action": [
+          "bedrock:InvokeModel",
+          "bedrock:InvokeModelWithResponseStream"
+        ],
+        "Resource": [
+          "arn:aws:bedrock:ap-northeast-1:111122223333:inference-profile/jp.anthropic.*",
+          "arn:aws:bedrock:ap-northeast-1::foundation-model/anthropic.*",
+          "arn:aws:bedrock:ap-northeast-3::foundation-model/anthropic.*"
+        ]
+      },
+      {
+        "Sid": "AssumeToolRoles",
+        "Effect": "Allow",
+        "Action": [
+          "sts:AssumeRole",
+          "sts:SetSourceIdentity"
+        ],
+        "Resource": "arn:aws:iam::111122223333:role/tool-*"
+      }
+    ]
+  }
+}
