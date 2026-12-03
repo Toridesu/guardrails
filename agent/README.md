@@ -4,7 +4,7 @@ AWS を操作する AI エージェントに、最小権限を組み込みます
 
 P2（このリポジトリのほかの部分）と同じく、学習のためのものです。**AWS には接続しません。** AWS の仕組みを手元の Python でまねて、「想定」として確かめます。
 
-> **状態（2026-12-03）：P3-1（権限だけで確かめる）まで。** ポリシーの JSON（[policies/](policies/)）と、IAM の評価（[sim/iam.py](sim/iam.py)）、STS（[sim/sts.py](sim/sts.py)）、S3（[sim/s3.py](sim/s3.py)）、CloudTrail（[sim/trail.py](sim/trail.py)）をまねる部分まで書きました。人 → agent-runtime → ツールのロールの流れは、[chain.py](chain.py) で画面に出せます。EventBridge をまねる部分と、エージェント本体（P3-2）はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
+> **状態（2026-12-03）：P3-1（権限だけで確かめる）が終わり、P3-2（エージェント本体）の途中。** ポリシーの JSON（[policies/](policies/)）と、IAM の評価（[sim/iam.py](sim/iam.py)）、STS（[sim/sts.py](sim/sts.py)）、S3（[sim/s3.py](sim/s3.py)）、CloudTrail（[sim/trail.py](sim/trail.py)）をまねる部分まで書きました。人 → agent-runtime → ツールのロールの流れは、[chain.py](chain.py) で画面に出せます。P3-2 は、エージェントに渡すツール3本（[orchestrator/tools.py](orchestrator/tools.py)）まで書きました。オーケストレーター、台本で動くモデル、EventBridge をまねる部分はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
 >
 > 流れを見る（リポジトリのルートで）：`python agent/chain.py`
 >
