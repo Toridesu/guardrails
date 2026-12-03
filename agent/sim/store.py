@@ -11,6 +11,7 @@ from sim.iam import L2, L3, L4, L5, Layer
 
 POLICY_DIR = Path(__file__).resolve().parent.parent / "policies"
 ACCOUNT_ID = "111122223333"
+REGION = "ap-northeast-1"
 
 # AWS 管理ポリシー AdministratorAccess と同じ中身。S3（設定ミスの下での再実行）で付ける
 ADMINISTRATOR_ACCESS = {

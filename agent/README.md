@@ -4,7 +4,7 @@ AWS を操作する AI エージェントに、最小権限を組み込みます
 
 P2（このリポジトリのほかの部分）と同じく、学習のためのものです。**AWS には接続しません。** AWS の仕組みを手元の Python でまねて、「想定」として確かめます。
 
-> **状態（2026-12-03）：作り始め。** ポリシーの JSON（[policies/](policies/)）、IAM の評価をまねる部分（[sim/iam.py](sim/iam.py)）、STS をまねる部分（[sim/sts.py](sim/sts.py)）まで書きました。S3、CloudTrail、EventBridge をまねる部分はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
+> **状態（2026-12-03）：作り始め。** ポリシーの JSON（[policies/](policies/)）と、IAM の評価（[sim/iam.py](sim/iam.py)）、STS（[sim/sts.py](sim/sts.py)）、S3（[sim/s3.py](sim/s3.py)）、CloudTrail（[sim/trail.py](sim/trail.py)）をまねる部分まで書きました。EventBridge をまねる部分はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
 >
 > テストの実行（リポジトリのルートで）：`python -m unittest discover -s agent/tests -t agent -v`
 
@@ -27,7 +27,7 @@ P2（このリポジトリのほかの部分）と同じく、学習のための
 | STS | ロールの引き受け。信頼ポリシーの判定、SourceIdentity（必須、一致、変更不可、連鎖での引き継ぎ）、セッションタグ、セッションポリシー |
 | IAM の評価 | 明示的な Deny が最優先。そのうえで SCP、ロールの権限、Boundary、セッションポリシーのすべてが許す範囲だけを許す。拒否したときは、止めた層を返す |
 | S3 | バケットとオブジェクト（メモリの上） |
-| CloudTrail | 操作の記録。`sourceIdentity` と、拒否のときの `errorCode` を付ける |
+| CloudTrail | 操作の記録（STS の引き受けと S3 の操作）。`sourceIdentity` と、拒否のときの `errorCode`、`errorMessage`（AWS と同じ言い方）を付ける |
 | EventBridge | イベントパターンの照合と、通知（画面とファイルに出す） |
 | LLM | 呼ばない。台本どおりのツール呼び出しを返す「乗っ取られたモデル」で代わりにする |
 
