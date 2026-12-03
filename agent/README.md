@@ -4,7 +4,9 @@ AWS を操作する AI エージェントに、最小権限を組み込みます
 
 P2（このリポジトリのほかの部分）と同じく、学習のためのものです。**AWS には接続しません。** AWS の仕組みを手元の Python でまねて、「想定」として確かめます。
 
-> **状態（2026-12-03）：作り始め。** ポリシーの JSON（[policies/](policies/)）と、IAM の評価（[sim/iam.py](sim/iam.py)）、STS（[sim/sts.py](sim/sts.py)）、S3（[sim/s3.py](sim/s3.py)）、CloudTrail（[sim/trail.py](sim/trail.py)）をまねる部分まで書きました。EventBridge をまねる部分はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
+> **状態（2026-12-03）：P3-1（権限だけで確かめる）まで。** ポリシーの JSON（[policies/](policies/)）と、IAM の評価（[sim/iam.py](sim/iam.py)）、STS（[sim/sts.py](sim/sts.py)）、S3（[sim/s3.py](sim/s3.py)）、CloudTrail（[sim/trail.py](sim/trail.py)）をまねる部分まで書きました。人 → agent-runtime → ツールのロールの流れは、[chain.py](chain.py) で画面に出せます。EventBridge をまねる部分と、エージェント本体（P3-2）はこれからです。計画の詳細は [学習ノートの12章](../docs/study-notes.md#12-p3-の計画) にあります。
+>
+> 流れを見る（リポジトリのルートで）：`python agent/chain.py`
 >
 > テストの実行（リポジトリのルートで）：`python -m unittest discover -s agent/tests -t agent -v`
 
@@ -44,6 +46,7 @@ P2（このリポジトリのほかの部分）と同じく、学習のための
 
 ```
 agent/
+  chain.py       人 → agent-runtime → ツールのロールの流れを、画面に出して見せる（P3-1）
   policies/      ポリシーの JSON（Boundary、ロールの権限、信頼ポリシー、SCP）
   sim/           AWS の仕組みをまねる部分（IAM の評価、STS、S3、CloudTrail、EventBridge）
   orchestrator/  エージェント本体（タスク ID、ツール3本、台本で動くモデル）
